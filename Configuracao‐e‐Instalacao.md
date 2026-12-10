@@ -19,6 +19,9 @@ Copie `.env.example` para `.env` e preencha. Definidas em `app/core/config.py` (
 | `SENTRY_DSN` | `""` | Ativa o Sentry se preenchida; vazio = Sentry desligado, sem erro |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `""` | Ativa OpenTelemetry (traces) se preenchida |
 | `OTEL_EXPORTER_OTLP_HEADERS` | `""` | Header de autenticação do endpoint OTLP |
+| `SERVICE_NAME` | `"backend-eventos"` | Nome do serviço, aparece em todo log (campo `service`) e no OpenTelemetry |
+| `ENVIRONMENT` | `"development"` | `development`, `preview` ou `production`. Na Vercel o valor vem de `VERCEL_ENV` automaticamente; só defina `ENVIRONMENT` para forçar |
+| `LOG_LEVEL` | `"INFO"` | `DEBUG`, `INFO`, `WARNING`, `ERROR` ou `CRITICAL` |
 | `OAUTH_REDIRECT_URL` | `""` | URL de callback pós-login social (OAuth GitHub/Google via Supabase) |
 | `CORS_ORIGINS` | `"http://localhost:5173,http://localhost:4200"` | Lista separada por vírgula das origens permitidas |
 
@@ -63,12 +66,17 @@ uvicorn app.main:app --reload
 
 ## Testes e qualidade
 
+Os mesmos comandos que o CI roda:
+
 ```bash
-pytest
 ruff check app tests
+ruff format --check app tests   # para corrigir: ruff format app tests
 mypy app
+pytest --cov=app --cov-report=term-missing
 ```
+
+A versão do `ruff` é fixa (`ruff==0.17.6` no `pyproject.toml`, mesma `rev` no `.pre-commit-config.yaml`) para o pre-commit e o CI formatarem igual. Depois de atualizar a `develop`, rode `pip install -e ".[dev]"` de novo.
 
 **[Certo]** Confirmado em `tests/conftest.py`: os testes de integração usam SQLite em memória via `aiosqlite` (não dependem de um Postgres real) e mockam o cliente JWKS para gerar tokens válidos com uma chave EC gerada na hora — não usam `SUPABASE_JWT_SECRET`.
 
-Cobertura mínima exigida no CI: **55%** (`pytest --cov=app --cov-report=term-missing`, checklist em `CONTRIBUTING.md`).
+Cobertura mínima exigida no CI: **55%** (`fail_under` em `pyproject.toml`).

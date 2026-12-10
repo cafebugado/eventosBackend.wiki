@@ -39,7 +39,7 @@ Ver [[Fluxo de Eventos|Fluxo-de-Eventos]] para a máquina de estados completa do
 | DELETE | `/tags/{tag_id}` | `canDeleteTags` | Remove |
 | GET | `/events/tags-map` | público | Mapa evento→tags em lote (evita N+1 no frontend) |
 | GET | `/events/{event_id}/tags` | público | Tags de um evento específico |
-| PUT | `/events/{event_id}/tags` | `canManageTags` | Substitui o conjunto de tags do evento |
+| PUT | `/events/{event_id}/tags` | `canCreateEvents` | Substitui o conjunto de tags do evento. `participante` só pode alterar tags de eventos que criou (senão `403`) |
 
 ## Usuários e papéis — prefixo `/users`
 
@@ -57,13 +57,13 @@ Ver [[Fluxo de Eventos|Fluxo-de-Eventos]] para a máquina de estados completa do
 
 | Método | Rota | Permissão | Descrição |
 |---|---|---|---|
-| POST | `/auth/login` | público | E-mail + senha via Supabase Auth |
-| POST | `/auth/register` | público | Cadastro; cria perfil e papel `participante` |
+| POST | `/auth/login` | público (10/min por IP) | E-mail + senha via Supabase Auth |
+| POST | `/auth/register` | público (5/min por IP) | Cadastro; cria perfil e papel `participante` |
 | GET | `/auth/oauth/{provider}` | público | Inicia OAuth (`github` ou `google`) |
 | POST | `/auth/oauth/callback` | público | Troca código por sessão |
 | GET | `/auth/me` | autenticado | Dados do usuário logado (papel + perfil) |
 | POST | `/auth/update-password` | autenticado | Exige a senha atual |
-| POST | `/auth/reset-password` | público | Dispara e-mail de reset; sempre `204` |
+| POST | `/auth/reset-password` | público (5/min por IP) | Dispara e-mail de reset; sempre `204` |
 
 ## Comunidades — prefixo `/communities`
 
@@ -93,7 +93,7 @@ Ver [[Fluxo de Eventos|Fluxo-de-Eventos]] para a máquina de estados completa do
 | Método | Rota | Permissão | Descrição |
 |---|---|---|---|
 | GET | `/contributors` | público | — |
-| GET | `/contributors/github/{username}` | público | Busca dados de um usuário direto na API do GitHub |
+| GET | `/contributors/github/{username}` | público (30/min por IP) | Busca dados de um usuário direto na API do GitHub |
 | GET | `/contributors/{contributor_id}` | público | — |
 | POST | `/contributors` | `canManageContributors` | — |
 | PUT | `/contributors/{contributor_id}` | `canManageContributors` | — |
@@ -105,6 +105,12 @@ Ver [[Fluxo de Eventos|Fluxo-de-Eventos]] para a máquina de estados completa do
 |---|---|---|---|
 | GET | `/audit-logs` | `admin`/`super_admin` | Paginado, filtros por `user_id`, `action`, `entity`, intervalo de datas |
 | GET | `/audit-logs/users` | `admin`/`super_admin` | Lista de usuários presentes no log |
+
+## Dashboard — prefixo `/dashboard`
+
+| Método | Rota | Permissão | Descrição |
+|---|---|---|---|
+| GET | `/dashboard/summary` | autenticado | Resumo do painel: contagem de eventos (total, hoje, semana, mês, ano, diurno, noturno, meus eventos), próximos 5 eventos. Por papel: pendentes de revisão só para `admin`/`super_admin`; contagens de comunidades, contribuidores, fotos e usuários só vêm preenchidas (senão `null`) se o papel tiver a permissão correspondente (`canManageComunidades`, `canManageContributors`, `canManageGaleria`, `canManageUsers`); atividade recente só com `canManageUsers` |
 
 ## GitHub — prefixo `/github`
 
@@ -123,7 +129,7 @@ Todas aceitam `?repo=` opcional para sobrescrever o repositório default (`GITHU
 
 | Método | Rota | Permissão | Descrição |
 |---|---|---|---|
-| GET | `/health` | público | Roda `SELECT 1` no banco antes de responder; `200` se ok, `503` se o banco estiver inacessível |
+| GET | `/health` | público | Roda `SELECT 1` no banco antes de responder; `200` se ok. Deveria responder `503` com o banco inacessível, mas hoje responde `500` (ver [[Inconsistências Conhecidas|Inconsistencias-Conhecidas]]) |
 | GET | `/og` | público | Metadados Open Graph para `/eventos/{slug}` do frontend; tem fallback para valores default se o slug não existir |
 | GET | `/sitemap.xml` | público | Sitemap XML com URLs estáticas + uma entrada por evento publicado |
 

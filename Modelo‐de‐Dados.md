@@ -1,6 +1,8 @@
 # Modelo de Dados
 
-**[Certo]** Extraído diretamente de `app/models/*.py`. Todas as tabelas já existem no Supabase (criadas por migrations SQL fora deste repositório, 001–018); as migrations Alembic locais (`alembic/versions`) tratam apenas de evoluções incrementais a partir da baseline.
+**[Certo]** Extraído diretamente de `app/models/*.py` (10 tabelas). Todas as tabelas já existem no Supabase (criadas por migrations SQL fora deste repositório, 001–018); as migrations Alembic locais (`alembic/versions`) tratam apenas de evoluções incrementais a partir da baseline.
+
+Revisões Alembic atuais: `0001` baseline (sem DDL), `0002` LinkedIn e data de nascimento no perfil, `0003` expansão do perfil, `0004` índice em `eventos(status, data_evento)`, `0005` `eventos.created_by`, `0006` status de revisão (`em_analise`, `recusado`), `0007` `eventos.motivo_recusa`.
 
 ## `eventos` (model `Evento`)
 
